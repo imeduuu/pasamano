@@ -75,7 +75,7 @@ HU-07, HU-08, HU-09 y HU-10 están implementadas. Las pruebas de backend, fronte
 | # | Tema | Decisión | Motivo | Estado |
 | --- | --- | --- | --- | --- |
 | 47 | Matriz de navegadores E2E (RNF-COM-01, RNF-USA-01) | Chromium, Firefox y WebKit, en escritorio y viewport de 360 px; 18 casos en la configuración actual. | Se valida compatibilidad de los flujos de identidad y publicación en los navegadores y tamaños requeridos. | Resuelta |
-| 48 | Capturas de producto | Pendiente: incorporar capturas de inicio, detalle de publicación, gestión de vendedor y categorías al README. | No se generaron capturas durante el cierre; el README conserva los TODO explícitos. | Abierta |
+| 48 | Capturas de producto | `npm run screenshots` genera en `docs/screenshots/` capturas JPEG de página completa, calidad 82, para ocho vistas en escritorio (1440 × 1000) y móvil (360 × 780); la cuenta administradora se configura con variables de entorno locales. | Playwright prepara los datos de vendedor, comprador y publicación mediante la API y Mailpit; la semilla local aporta categorías y ubicaciones. Las imágenes quedan reproducibles sin guardar credenciales. | Resuelta |
 | 49 | E2E en CI | Resuelta por el job E2E de `.github/workflows/ci.yml` (commit `21c825d`). | El workflow incorpora Docker Compose y Playwright a la canalización CI. | Resuelta |
 | 50 | Foto de perfil del vendedor | Se mantiene URL HTTP(S) opcional; la carga de foto queda pendiente para un incremento futuro. | La carga de Sprint 2 cubre las imágenes de publicaciones, no las fotos de perfil. | Aceptada como deuda |
 | 51 | Cookie Secure en Compose local | `REFRESH_COOKIE_SECURE=false` por defecto para HTTP local; habilitar `true` en entornos HTTPS. | WebKit no conserva cookies Secure sobre HTTP localhost y no restaura la sesión; con este valor la matriz E2E puede validar renovación real y el despliegue seguro mantiene Secure habilitado. | Resuelta |
@@ -92,4 +92,3 @@ HU-07, HU-08, HU-09 y HU-10 están implementadas. Las pruebas de backend, fronte
 
 - **#25:** Textos legales definitivos (RNF-LEG-01).
 - **#29:** Revisar el executor de correos si se usa `@Async` en otros módulos.
-- **#48:** Incorporar capturas de producto al README.

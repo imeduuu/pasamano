@@ -25,7 +25,7 @@ interface Region {
   communes: { code: string; name: string }[];
 }
 
-/** BÃºsqueda compartible del catÃ¡logo (HU-12, CU-04). */
+/** Búsqueda compartible del catálogo (HU-12, CU-04). */
 @Component({
   selector: 'app-search-page',
   imports: [ListingCard],
@@ -33,7 +33,7 @@ interface Region {
     <section class="search-page" aria-labelledby="search-title">
       <h1 #heading id="search-title" tabindex="-1">Buscar publicaciones</h1>
       <form role="search" aria-label="Buscar publicaciones" (submit)="submit($event, field.value)">
-        <label for="search-query">Â¿QuÃ© estÃ¡s buscando?</label>
+        <label for="search-query">¿Qué estás buscando?</label>
         <div class="search-form">
           <input #field id="search-query" type="search" name="q" [value]="query()" />
           <button type="submit">Buscar</button>
@@ -55,11 +55,11 @@ interface Region {
           id="search-filters"
           class="filters"
           [class.filters-open]="filtersOpen()"
-          aria-label="Filtros de bÃºsqueda"
+          aria-label="Filtros de búsqueda"
         >
           <fieldset>
-            <legend>CategorÃ­a</legend>
-            <label for="category-parent">CategorÃ­a principal</label>
+            <legend>Categoría</legend>
+            <label for="category-parent">Categoría principal</label>
             <select
               id="category-parent"
               [value]="parentCategory()"
@@ -70,7 +70,7 @@ interface Region {
                 <option [value]="item.id">{{ item.name }}</option>
               }
             </select>
-            <label for="category">SubcategorÃ­a</label>
+            <label for="category">Subcategoría</label>
             <select
               id="category"
               [disabled]="!parentCategory()"
@@ -85,7 +85,7 @@ interface Region {
           </fieldset>
           <fieldset>
             <legend>Precio (CLP)</legend>
-            <label for="minPrice">MÃ­nimo</label
+            <label for="minPrice">Mínimo</label
             ><input
               id="minPrice"
               type="number"
@@ -93,7 +93,7 @@ interface Region {
               [value]="filters()['minPrice'] ?? ''"
               (change)="setFilter('minPrice', $any($event.target).value)"
             />
-            <label for="maxPrice">MÃ¡ximo</label
+            <label for="maxPrice">Máximo</label
             ><input
               id="maxPrice"
               type="number"
@@ -102,7 +102,7 @@ interface Region {
               (change)="setFilter('maxPrice', $any($event.target).value)"
             />
           </fieldset>
-          <label for="condition">CondiciÃ³n</label>
+          <label for="condition">Condición</label>
           <select
             id="condition"
             [value]="filters()['condition'] ?? ''"
@@ -114,7 +114,7 @@ interface Region {
             <option value="USADO">Usado</option>
             <option value="PARA_REPARAR">Para reparar</option>
           </select>
-          <label for="region">RegiÃ³n</label>
+          <label for="region">Región</label>
           <select
             id="region"
             [value]="filters()['region'] ?? ''"
@@ -125,7 +125,7 @@ interface Region {
               <option [value]="item.code">{{ item.name }}</option>
             }
           </select>
-          <label for="minRating">ReputaciÃ³n mÃ­nima</label>
+          <label for="minRating">Reputación mínima</label>
           <select
             id="minRating"
             [value]="filters()['minRating'] ?? ''"
@@ -149,11 +149,11 @@ interface Region {
           >
             <option value="relevance">Relevancia</option>
             <option value="price_asc">Precio: menor a mayor</option>
-            <option value="recent">MÃ¡s recientes</option>
+            <option value="recent">Más recientes</option>
           </select>
 
           @if (loading()) {
-            <p class="state" role="status">Buscando publicacionesâ€¦</p>
+            <p class="state" role="status">Buscando publicaciones…</p>
           } @else if (error()) {
             <p class="state error" role="alert">{{ error() }}</p>
           } @else if (response(); as data) {
@@ -170,11 +170,11 @@ interface Region {
                 }
               </div>
               @if (data.totalPages > 1) {
-                <nav class="pagination" aria-label="PaginaciÃ³n de resultados">
+                <nav class="pagination" aria-label="Paginación de resultados">
                   <button type="button" [disabled]="page() === 0" (click)="changePage(page() - 1)">
                     Anterior
                   </button>
-                  <span>PÃ¡gina {{ page() + 1 }} de {{ data.totalPages }}</span>
+                  <span>Página {{ page() + 1 }} de {{ data.totalPages }}</span>
                   <button
                     data-next-page
                     type="button"
@@ -188,8 +188,8 @@ interface Region {
             } @else {
               <div class="empty-state">
                 <h2>No encontramos publicaciones</h2>
-                <p>Quita algunos filtros para ampliar tu bÃºsqueda.</p>
-                <p>Revisa la ortografÃ­a o prueba con otras palabras.</p>
+                <p>Quita algunos filtros para ampliar tu búsqueda.</p>
+                <p>Revisa la ortografía o prueba con otras palabras.</p>
               </div>
             }
           }
@@ -570,11 +570,11 @@ export class SearchPage {
 
   protected adjustmentMessage(adjustments: string[]): string {
     const labels: Record<string, string> = {
-      PRICE_RANGE_RESET: 'el precio mÃ­nimo era mayor que el mÃ¡ximo y se quitaron ambos lÃ­mites',
-      ORDER_DEFAULTED: 'se aplicÃ³ el orden predeterminado',
-      PAGE_SIZE_DEFAULTED: 'se aplicÃ³ el tamaÃ±o de pÃ¡gina predeterminado',
-      PAGE_SIZE_RESET: 'se restableciÃ³ el tamaÃ±o de pÃ¡gina',
+      PRICE_RANGE_RESET: 'el precio mínimo era mayor que el máximo y se quitaron ambos límites',
+      ORDER_DEFAULTED: 'se aplicó el orden predeterminado',
+      PAGE_SIZE_DEFAULTED: 'se aplicó el tamaño de página predeterminado',
+      PAGE_SIZE_RESET: 'se restableció el tamaño de página',
     };
-    return `Ajustamos algunos criterios de bÃºsqueda: ${adjustments.map((item) => labels[item] ?? item).join('; ')}.`;
+    return `Ajustamos algunos criterios de búsqueda: ${adjustments.map((item) => labels[item] ?? item).join('; ')}.`;
   }
 }

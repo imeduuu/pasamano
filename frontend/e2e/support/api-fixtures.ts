@@ -16,6 +16,7 @@ interface Account {
 interface Listing {
   id: string;
   title: string;
+  sellerId: string;
   version: number;
 }
 
@@ -100,7 +101,13 @@ export async function createSeller(
 export async function createPublishedListing(
   api: APIRequestContext,
   seller: Account,
-  details: { title: string; description: string; price: number; condition?: string },
+  details: {
+    title: string;
+    description: string;
+    price: number;
+    condition?: string;
+    image?: Buffer;
+  },
 ): Promise<Listing> {
   const headers = { Authorization: `Bearer ${seller.accessToken}` };
   const categoriesResponse = await api.get('/api/v1/categories');
@@ -130,7 +137,13 @@ export async function createPublishedListing(
 
   const imageResponse = await api.post(`/api/v1/listings/${created.id}/images`, {
     headers,
-    multipart: { image: { name: 'producto.png', mimeType: 'image/png', buffer: PNG } },
+    multipart: {
+      image: {
+        name: 'producto.png',
+        mimeType: 'image/png',
+        buffer: details.image ?? PNG,
+      },
+    },
   });
   await json<{ id: string }>(imageResponse);
 
@@ -139,7 +152,8 @@ export async function createPublishedListing(
   const publishedResponse = await api.post(`/api/v1/listings/${created.id}/publish`, {
     headers: { ...headers, 'If-Match': `"${current.version}"` },
   });
-  return json<Listing>(publishedResponse);
+  const published = await json<Listing>(publishedResponse);
+  return { ...published, sellerId: current.sellerId };
 }
 
 export async function loginThroughUi(page: Page, email: string): Promise<void> {

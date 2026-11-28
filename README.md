@@ -26,7 +26,37 @@ Transbank) y calificar al vendedor.
 - **HU-10:** consultar, editar, pausar y eliminar publicaciones propias con control de concurrencia; exponer el detalle activo y el perfil del vendedor.
 - Administración de categorías con auditoría y catálogo oficial de regiones y comunas de Chile.
 
-**Capturas de pantalla:** TODO: agregar capturas de inicio, detalle de publicación, gestión del vendedor y administración de categorías.
+### Capturas de pantalla
+
+Genera la galería de forma reproducible con el stack local levantado y una cuenta local verificada
+con rol administrador. El seed no crea administradores: registra y verifica la cuenta en la
+aplicación y, si aún no tiene el rol, asígnalo solo en la base local. Con la configuración
+predeterminada de Docker Compose, desde `frontend/`:
+
+```powershell
+docker compose -f ..\docker-compose.yml exec -T postgres psql -U trato -d trato -c "INSERT INTO user_roles (user_id, role) SELECT id, 'ADMIN' FROM users WHERE email = lower('admin@ejemplo.cl') ON CONFLICT DO NOTHING;"
+$env:SCREENSHOT_ADMIN_EMAIL = "admin@ejemplo.cl"
+$env:SCREENSHOT_ADMIN_PASSWORD = "contraseña-local"
+npx playwright install chromium
+npm run screenshots
+```
+
+El escenario crea una cuenta de vendedor y otra de comprador, verifica sus correos en Mailpit y
+prepara una publicación con imagen. La semilla local del backend aporta categorías y ubicaciones.
+Las credenciales de administrador no se guardan en el repositorio. Playwright produce capturas
+JPEG de página completa (calidad 82) en escritorio (1440 × 1000) y móvil (360 × 780), en
+[`docs/screenshots`](docs/screenshots).
+
+| Vista | Escritorio | Móvil |
+| --- | --- | --- |
+| Inicio | ![Inicio en escritorio](docs/screenshots/inicio-desktop.jpg) | ![Inicio en móvil](docs/screenshots/inicio-mobile.jpg) |
+| Búsqueda con filtros | ![Búsqueda con filtros en escritorio](docs/screenshots/busqueda-filtros-desktop.jpg) | ![Búsqueda con filtros en móvil](docs/screenshots/busqueda-filtros-mobile.jpg) |
+| Detalle | ![Detalle en escritorio](docs/screenshots/detalle-desktop.jpg) | ![Detalle en móvil](docs/screenshots/detalle-mobile.jpg) |
+| Perfil del vendedor | ![Perfil del vendedor en escritorio](docs/screenshots/perfil-vendedor-desktop.jpg) | ![Perfil del vendedor en móvil](docs/screenshots/perfil-vendedor-mobile.jpg) |
+| Carrito | ![Carrito en escritorio](docs/screenshots/carrito-desktop.jpg) | ![Carrito en móvil](docs/screenshots/carrito-mobile.jpg) |
+| Publicar producto | ![Publicar producto en escritorio](docs/screenshots/publicar-producto-desktop.jpg) | ![Publicar producto en móvil](docs/screenshots/publicar-producto-mobile.jpg) |
+| Mis publicaciones | ![Mis publicaciones en escritorio](docs/screenshots/mis-publicaciones-desktop.jpg) | ![Mis publicaciones en móvil](docs/screenshots/mis-publicaciones-mobile.jpg) |
+| Administración de categorías | ![Administración de categorías en escritorio](docs/screenshots/administracion-categorias-desktop.jpg) | ![Administración de categorías en móvil](docs/screenshots/administracion-categorias-mobile.jpg) |
 
 ## Stack
 
