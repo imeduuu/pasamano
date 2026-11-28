@@ -10,6 +10,9 @@ import cl.trato.identity.domain.Email;
 import cl.trato.identity.domain.PasswordHash;
 import cl.trato.identity.domain.User;
 import cl.trato.identity.domain.UserId;
+import cl.trato.search.application.port.ListingSearch;
+import cl.trato.search.domain.SearchCriteria;
+import cl.trato.search.domain.SearchOrder;
 import cl.trato.support.IntegrationTest;
 import java.time.Instant;
 import java.util.List;
@@ -24,6 +27,7 @@ class ListingSearchIndexIT {
   @Autowired JdbcTemplate jdbc;
   @Autowired CategoryRepository categories;
   @Autowired UserRepository users;
+  @Autowired ListingSearch listingSearch;
 
   @Test
   void finds_unaccented_text_and_uses_search_indexes() {
@@ -63,5 +67,37 @@ class ListingSearchIndexIT {
     jdbc.execute("SET enable_seqscan = on");
 
     assertThat(String.join(" ", plan)).contains("ix_listings_search_vector");
+  }
+
+  @Test
+  void finds_partial_words_in_listing_titles() {
+    UUID id = UUID.randomUUID();
+    String suffix = id.toString().replace("-", "");
+    Category category = categories.save(Category.create("Categoría " + suffix, 1, true, null));
+    User seller =
+        users.save(
+            User.register(
+                UserId.newId(),
+                new Email("seller-" + suffix + "@ejemplo.cl"),
+                new PasswordHash("$2a$12$hash"),
+                new DisplayName("Vendedor"),
+                Instant.now()));
+    jdbc.update("UPDATE users SET status = 'ACTIVE' WHERE id = ?", seller.id().value());
+    jdbc.update(
+        "INSERT INTO listings (id, title, description, price, stock_total, stock_reserved, "
+            + "condition, category_id, region, commune, seller_id, status) "
+            + "VALUES (?, ?, 'Equipo de prueba', 15000, 1, 0, 'NUEVO', ?, "
+            + "'Metropolitana', 'Santiago', ?, 'ACTIVA')",
+        id,
+        "zzqwe" + suffix + "abcdefghijk",
+        category.id(),
+        seller.id().value());
+
+    var page =
+        listingSearch.search(
+            SearchCriteria.of(
+                "qwe", null, null, null, null, null, null, SearchOrder.RELEVANCE, 0, 20));
+
+    assertThat(page.results()).extracting("id").contains(id);
   }
 }

@@ -1,5 +1,32 @@
 # Registro de cambios
 
+## Sprint 3 — 2026-11-28
+
+### Añadido
+
+- Búsqueda pública de publicaciones con texto completo, coincidencias parciales, filtros, orden y
+  paginación (HU-12 y HU-13).
+- Perfiles públicos de vendedor con antigüedad y publicaciones activas (HU-14).
+- Carrito agrupado por vendedor, con validación de disponibilidad y advertencias de precio/estado
+  (HU-15).
+
+### Optimizado
+
+- La búsqueda limita primero los resultados y carga los datos de imagen y vendedor solo para la
+  página solicitada. El puntaje `ts_rank` solo se calcula para coincidencias de texto completo;
+  las coincidencias parciales sin puntaje se ordenan por fecha.
+
+### Verificación
+
+- Backend: `.\mvnw.cmd verify`, 267 pruebas unitarias y 86 de integración aprobadas; ArchUnit
+  aprobó sus 5 pruebas. JaCoCo: 94,51 % global; todos los paquetes `domain` y `application`
+  superaron 85 %.
+- Frontend: formato, lint, 71 pruebas y build aprobados.
+- E2E: 70 aprobadas y 14 omitidas en la matriz Playwright.
+- k6: 50 usuarios por 1 minuto, 10.659 solicitudes, 0 % de errores HTTP; p95 **639,36 ms**.
+  Incumple RNF-REN-02 (**< 500 ms**); la optimización redujo la latencia, pero queda abierto en
+  la decisión [#57](docs/decisiones-pendientes.md).
+
 ## Sprint 2 — 2026-11-23
 
 ### Añadido

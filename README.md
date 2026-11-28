@@ -16,7 +16,8 @@ Transbank) y calificar al vendedor.
 | 0 | Fundaciones: monorepo, CI, docker compose, ADR, layout | ✅ |
 | 1 | Identidad: registro, verificación, login, refresh, recuperación, perfil (HU-01 a HU-06) | ✅ |
 | 2 | Perfil vendedor, publicaciones, imágenes y administración de categorías (HU-07 a HU-10) | Implementado |
-| 3+ | Búsqueda avanzada, carrito, checkout, Webpay, postventa | Pendiente |
+| 3 | Búsqueda, perfil público de vendedor y carrito (HU-12 a HU-15) | Implementado; RNF-REN-02 pendiente |
+| 4+ | Checkout, Webpay y postventa | Pendiente |
 
 ### Entregado en Sprint 2
 
@@ -25,6 +26,23 @@ Transbank) y calificar al vendedor.
 - **HU-09:** cargar, procesar, ordenar y eliminar imágenes en MinIO; seleccionar imagen principal y generar miniaturas.
 - **HU-10:** consultar, editar, pausar y eliminar publicaciones propias con control de concurrencia; exponer el detalle activo y el perfil del vendedor.
 - Administración de categorías con auditoría y catálogo oficial de regiones y comunas de Chile.
+
+### Entregado en Sprint 3
+
+- **HU-12:** búsqueda de publicaciones con texto completo en PostgreSQL, coincidencias parciales,
+  filtros, orden y paginación.
+- **HU-13:** refinamiento de resultados desde la URL mediante filtros de categoría, precio,
+  condición, región y reputación, más orden y paginación.
+- **HU-14:** perfil público de vendedor con antigüedad y publicaciones activas.
+- **HU-15:** carrito agrupado por vendedor, con validación de disponibilidad, precio y advertencias.
+- **Calidad:** `.\mvnw.cmd verify` aprobó 267 pruebas unitarias, 86 de integración y ArchUnit;
+  JaCoCo reportó 94,51 % global y todos los paquetes `domain`/`application` superaron 85 %.
+  El frontend pasó formato, lint, 71 pruebas y build. Playwright terminó con 70 aprobadas y 14
+  omitidas.
+- **Rendimiento pendiente:** k6, con 10.000 publicaciones y 50 usuarios durante un minuto, obtuvo
+  p95 **639,36 ms** y 0 % de errores HTTP; no cumple el umbral **< 500 ms** de RNF-REN-02. El
+  cierre funcional no equivale a la aceptación de rendimiento; ver decisión abierta
+  [#57](docs/decisiones-pendientes.md).
 
 ### Capturas de pantalla
 
@@ -212,10 +230,13 @@ El límite de peticiones local se eleva durante la prueba para que 50 usuarios d
 no midan el limitador global en lugar de la búsqueda.
 
 La corrida local realizada con 10.000 publicaciones y 50 usuarios obtuvo **p95 = 683 ms**;
-no alcanzó el umbral. `EXPLAIN ANALYZE` mostró que el filtro por región y condición leía 646
-bloques y tardaba 10,6 ms; el índice compuesto añadido redujo ese plan a 4,4 ms. La latencia
-global bajo concurrencia sigue por encima del objetivo y debe volver a medirse en el entorno de
-referencia de rendimiento.
+no alcanzó el umbral. La re-medición tras optimizar la búsqueda obtuvo **p95 = 639,36 ms** con
+10.659 solicitudes, 50 usuarios y 0 % de errores HTTP; sigue sin cumplir RNF-REN-02. El plan
+`EXPLAIN ANALYZE` mostró que las imágenes se escaneaban antes de paginar; ahora la consulta limita
+primero los resultados y carga las imágenes solo para la página solicitada. El pool de conexiones
+es configurable con `DB_POOL_SIZE` (predeterminado: 10); aumentarlo a 20 o 40 no hizo que el p95
+cumpliera el umbral. La optimización redujo la latencia, pero la aceptación queda abierta en
+[#57](docs/decisiones-pendientes.md).
 
 ## Pruebas
 

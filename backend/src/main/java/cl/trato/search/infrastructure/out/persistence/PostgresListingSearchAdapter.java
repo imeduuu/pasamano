@@ -32,7 +32,7 @@ public class PostgresListingSearchAdapter implements ListingSearch {
       values.put("text", criteria.text());
       where
           .append(" AND (l.search_vector @@ websearch_to_tsquery('spanish', :text) ")
-          .append("OR immutable_unaccent(l.title) % immutable_unaccent(:text))");
+          .append("OR immutable_unaccent(l.title) ILIKE '%' || immutable_unaccent(:text) || '%')");
     }
     if (criteria.categoryId() != null) {
       values.put("categoryId", criteria.categoryId());
@@ -65,43 +65,63 @@ public class PostgresListingSearchAdapter implements ListingSearch {
       where.append(" AND sp.user_id IS NOT NULL AND false");
     }
 
-    long total =
-        jdbc.queryForObject(
-            "SELECT count(*)" + FROM + where, new MapSqlParameterSource(values), Long.class);
     values.put("limit", criteria.size());
     values.put("offset", (long) criteria.page() * criteria.size());
-    String orderBy = orderBy(criteria.order(), criteria.text() != null);
+    boolean relevanceSearch = criteria.order() == SearchOrder.RELEVANCE && criteria.text() != null;
     String score =
-        criteria.text() == null
-            ? "0::real"
-            : "ts_rank(l.search_vector, websearch_to_tsquery('spanish', :text)) + "
-                + "similarity(immutable_unaccent(l.title), immutable_unaccent(:text))";
-    List<SearchListing> results =
+        relevanceSearch
+            ? "CASE WHEN l.search_vector @@ websearch_to_tsquery('spanish', :text) "
+                + "THEN ts_rank(l.search_vector, websearch_to_tsquery('spanish', :text)) "
+                + "ELSE 0::real END"
+            : "0::real";
+    List<SearchResult> rows =
         jdbc.query(
-            "SELECT l.id, l.title, l.price, li.thumbnail_reference, l.region, l.commune, "
-                + "coalesce(sp.store_name, 'Vendedor nuevo') AS store_name, "
-                + "'Vendedor nuevo' AS reputation"
+            "WITH matched AS MATERIALIZED ("
+                + "SELECT l.id, l.price, l.published_at, "
+                + score
+                + " AS score"
                 + FROM
-                + "LEFT JOIN listing_images li ON li.listing_id = l.id AND li.position = 0"
                 + where
+                + "), page AS ("
+                + "SELECT m.id, m.price, m.published_at, m.score, count(*) OVER() AS total "
+                + "FROM matched m ORDER BY "
+                + orderBy("m", criteria.order(), criteria.text() != null)
+                + " LIMIT :limit OFFSET :offset) "
+                + "SELECT l.id, l.title, l.price, li.thumbnail_reference, l.region, l.commune, "
+                + "coalesce(sp.store_name, 'Vendedor nuevo') AS store_name, "
+                + "'Vendedor nuevo' AS reputation, p.total"
+                + " FROM page p JOIN listings l ON l.id = p.id "
+                + "JOIN users u ON u.id = l.seller_id "
+                + "LEFT JOIN seller_profiles sp ON sp.user_id = u.id "
+                + "LEFT JOIN listing_images li ON li.listing_id = l.id AND li.position = 0"
                 + " ORDER BY "
-                + (criteria.order() == SearchOrder.RELEVANCE && criteria.text() != null
-                    ? score + " DESC, "
-                    : "")
-                + orderBy
-                + " LIMIT :limit OFFSET :offset",
+                + orderBy("p", criteria.order(), criteria.text() != null),
             new MapSqlParameterSource(values),
             (rs, row) ->
-                new SearchListing(
-                    rs.getObject("id", java.util.UUID.class),
-                    rs.getString("title"),
-                    rs.getLong("price"),
-                    rs.getString("thumbnail_reference"),
-                    rs.getString("region"),
-                    rs.getString("commune"),
-                    rs.getString("store_name"),
-                    rs.getString("reputation")));
+                new SearchResult(
+                    new SearchListing(
+                        rs.getObject("id", java.util.UUID.class),
+                        rs.getString("title"),
+                        rs.getLong("price"),
+                        rs.getString("thumbnail_reference"),
+                        rs.getString("region"),
+                        rs.getString("commune"),
+                        rs.getString("store_name"),
+                        rs.getString("reputation")),
+                    rs.getLong("total")));
+    long total;
+    if (rows.isEmpty()) {
+      total = criteria.page() == 0 ? 0 : count(where, values);
+    } else {
+      total = rows.getFirst().total();
+    }
+    List<SearchListing> results = rows.stream().map(SearchResult::listing).toList();
     return new SearchPage(results, total);
+  }
+
+  private long count(StringBuilder where, Map<String, Object> values) {
+    return jdbc.queryForObject(
+        "SELECT count(*)" + FROM + where, new MapSqlParameterSource(values), Long.class);
   }
 
   @Override
@@ -115,15 +135,22 @@ public class PostgresListingSearchAdapter implements ListingSearch {
     return count != null && count > 0;
   }
 
-  private static String orderBy(SearchOrder order, boolean hasText) {
+  private static String orderBy(String alias, SearchOrder order, boolean hasText) {
     return switch (order) {
-      case PRICE_ASC -> "l.price ASC, l.id ASC";
-      case PRICE_DESC -> "l.price DESC, l.id ASC";
+      case PRICE_ASC -> alias + ".price ASC, " + alias + ".id ASC";
+      case PRICE_DESC -> alias + ".price DESC, " + alias + ".id ASC";
       case RELEVANCE ->
           hasText
-              ? "l.published_at DESC NULLS LAST, l.id ASC"
-              : "l.published_at DESC NULLS LAST, l.id ASC";
-      case NEWEST -> "l.published_at DESC NULLS LAST, l.id ASC";
+              ? alias
+                  + ".score DESC, "
+                  + alias
+                  + ".published_at DESC NULLS LAST, "
+                  + alias
+                  + ".id ASC"
+              : alias + ".published_at DESC NULLS LAST, " + alias + ".id ASC";
+      case NEWEST -> alias + ".published_at DESC NULLS LAST, " + alias + ".id ASC";
     };
   }
+
+  private record SearchResult(SearchListing listing, long total) {}
 }
