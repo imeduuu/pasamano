@@ -116,7 +116,7 @@ interface SellerListingsResponse {
       margin: 0.2rem 0;
     }
     .eyebrow {
-      color: #66716d;
+      color: var(--color-muted);
     }
     section {
       margin-top: 2rem;

@@ -150,7 +150,7 @@ const CONDITIONS: Record<string, string> = {
   styles: `
     :host {
       display: block;
-      color: #202a30;
+      color: var(--color-text);
     }
     .detail-page {
       max-width: 1120px;
@@ -160,7 +160,7 @@ const CONDITIONS: Record<string, string> = {
     .back-link {
       display: inline-block;
       margin-bottom: 1.25rem;
-      color: #145d52;
+      color: var(--color-accent);
     }
     .detail-layout {
       display: grid;
@@ -212,8 +212,8 @@ const CONDITIONS: Record<string, string> = {
     }
     .thumbnails button.selected,
     .thumbnails button:focus-visible {
-      border-color: #145d52;
-      outline: 2px solid #145d52;
+      border-color: var(--color-focus);
+      outline: 2px solid var(--color-focus);
       outline-offset: 2px;
     }
     .thumbnails img {
@@ -231,7 +231,7 @@ const CONDITIONS: Record<string, string> = {
       color: #66716d;
     }
     .condition {
-      color: #56635e;
+      color: var(--color-muted);
       margin: 0 0 0.5rem;
     }
     h1 {
@@ -245,7 +245,7 @@ const CONDITIONS: Record<string, string> = {
       font-weight: 700;
     }
     .stock {
-      color: #4d5c55;
+      color: var(--color-muted);
       margin-top: 0.25rem;
     }
     .unavailable {
@@ -271,7 +271,7 @@ const CONDITIONS: Record<string, string> = {
     .maximum-button {
       min-height: 44px;
       padding: 0.65rem 0.9rem;
-      border: 1px solid #145d52;
+      border: 1px solid var(--color-accent);
       border-radius: 8px;
       font: inherit;
     }
@@ -299,11 +299,11 @@ const CONDITIONS: Record<string, string> = {
       display: flex;
       justify-content: space-between;
       gap: 1rem;
-      border-bottom: 1px solid #e2e6e3;
+      border-bottom: 1px solid var(--color-border);
       padding-bottom: 0.7rem;
     }
     dt {
-      color: #66716d;
+      color: var(--color-muted);
     }
     dd {
       margin: 0;
@@ -320,7 +320,7 @@ const CONDITIONS: Record<string, string> = {
       gap: 0.85rem;
       margin-top: 2rem;
       padding: 1rem;
-      border: 1px solid #dce3df;
+      border: 1px solid var(--color-border);
       border-radius: 14px;
     }
     .seller-avatar {
@@ -337,7 +337,7 @@ const CONDITIONS: Record<string, string> = {
     .seller-label,
     .seller-reputation {
       margin: 0;
-      color: #66716d;
+      color: var(--color-muted);
       font-size: 0.85rem;
     }
     .seller-card strong {
@@ -346,7 +346,7 @@ const CONDITIONS: Record<string, string> = {
     }
     .seller-card a {
       margin-left: auto;
-      color: #145d52;
+      color: var(--color-accent);
       font-weight: 600;
       white-space: nowrap;
     }

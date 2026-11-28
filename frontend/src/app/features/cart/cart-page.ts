@@ -105,7 +105,7 @@ const WARNING_LABELS: Record<string, string> = {
   styles: `
     :host {
       display: block;
-      color: #202a30;
+      color: var(--color-text);
     }
     .cart-page {
       max-width: 1050px;
@@ -122,7 +122,7 @@ const WARNING_LABELS: Record<string, string> = {
     }
     .seller-group,
     .order-summary {
-      border: 1px solid #dce3df;
+      border: 1px solid var(--color-border);
       border-radius: 14px;
       padding: 1.1rem;
       margin-bottom: 1rem;
@@ -133,7 +133,7 @@ const WARNING_LABELS: Record<string, string> = {
       font-size: 1.1rem;
     }
     .cart-item {
-      border-top: 1px solid #e2e6e3;
+      border-top: 1px solid var(--color-border);
       padding-block: 1rem;
     }
     .item-heading,
@@ -149,7 +149,7 @@ const WARNING_LABELS: Record<string, string> = {
       font-size: 1rem;
     }
     a {
-      color: #145d52;
+      color: var(--color-accent);
     }
     button,
     input {
@@ -163,10 +163,10 @@ const WARNING_LABELS: Record<string, string> = {
     .remove-button,
     .maximum-button {
       padding: 0.45rem 0.75rem;
-      border: 1px solid #145d52;
+      border: 1px solid var(--color-accent);
       border-radius: 8px;
-      background: white;
-      color: #145d52;
+      background: var(--color-surface);
+      color: var(--color-accent);
       cursor: pointer;
     }
     .warning {

@@ -56,7 +56,7 @@ describe('BÃºsqueda de publicaciones (HU-12/HU-13, CU-04 4a)', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('[role="search"]')).toBeTruthy();
-    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('21 resultados');
+    expect(root.querySelector('.result-count')?.textContent).toContain('21 resultados');
     expect(root.textContent).toContain('$25.990');
     expect(root.textContent).toContain('RegiÃ³n Metropolitana · Santiago');
     expect(root.textContent).toContain('4.8 (12 reseÃ±as)');
@@ -111,9 +111,9 @@ describe('BÃºsqueda de publicaciones (HU-12/HU-13, CU-04 4a)', () => {
     expect(search.request.params.get('sort')).toBe('price_asc');
     search.flush({ results: [], total: 0, totalPages: 0, adjustments: ['PRICE_RANGE_RESET'] });
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('[role="status"]')?.textContent).toContain(
-      'mayor que el mÃ¡ximo',
-    );
+    expect(
+      harness.routeNativeElement?.querySelectorAll('[role="status"]')[1]?.textContent,
+    ).toContain('mayor que el mÃ¡ximo');
     expect(
       harness.routeNativeElement?.querySelector('[data-active-filter-count]')?.textContent,
     ).toContain('6');

@@ -157,7 +157,7 @@ interface Region {
           } @else if (error()) {
             <p class="state error" role="alert">{{ error() }}</p>
           } @else if (response(); as data) {
-            <p class="result-count" aria-live="polite" aria-atomic="true">
+            <p class="result-count" role="status">
               {{ data.total }} {{ data.total === 1 ? 'resultado' : 'resultados' }}
             </p>
             @if (data.adjustments.length) {
@@ -200,7 +200,7 @@ interface Region {
   styles: `
     :host {
       display: block;
-      color: #202a30;
+      color: var(--color-text);
     }
     .search-page {
       max-width: 1120px;
@@ -231,7 +231,7 @@ interface Region {
       display: grid;
       gap: 0.65rem;
       padding: 1rem;
-      border: 1px solid #dce3df;
+      border: 1px solid var(--color-border);
       border-radius: 12px;
     }
     .filters fieldset {
@@ -253,7 +253,7 @@ interface Region {
       width: 100%;
       min-width: 0;
       padding: 0.55rem;
-      border: 1px solid #aab5af;
+      border: 1px solid var(--color-border);
       border-radius: 8px;
       font: inherit;
     }
@@ -307,16 +307,16 @@ interface Region {
       min-width: 0;
       flex: 1;
       padding: 0.7rem;
-      border: 1px solid #aab5af;
+      border: 1px solid var(--color-border);
       border-radius: 8px;
       font: inherit;
     }
     button {
       padding: 0.65rem 0.9rem;
-      border: 1px solid #145d52;
+      border: 1px solid var(--color-accent);
       border-radius: 8px;
-      background: #145d52;
-      color: white;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
@@ -336,14 +336,14 @@ interface Region {
     }
     .card {
       overflow: hidden;
-      color: inherit;
+      color: var(--color-text);
       text-decoration: none;
-      border: 1px solid #dce3df;
+      border: 1px solid var(--color-border);
       border-radius: 12px;
-      background: white;
+      background: var(--color-surface);
     }
     .card:focus-visible {
-      outline: 3px solid #145d52;
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
     .card > img,
@@ -353,10 +353,10 @@ interface Region {
       width: 100%;
       height: 190px;
       object-fit: cover;
-      background: #f2f4f1;
+      background: var(--color-surface-2);
     }
     .no-image {
-      color: #66716d;
+      color: var(--color-muted);
     }
     .card-content {
       padding: 0.9rem;
@@ -373,7 +373,7 @@ interface Region {
       font-weight: 700;
     }
     .seller {
-      color: #56635e;
+      color: var(--color-muted);
       font-size: 0.9rem;
     }
     .pagination {

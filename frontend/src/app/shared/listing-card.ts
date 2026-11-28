@@ -37,14 +37,14 @@ export interface ListingCardModel {
     .card {
       display: block;
       overflow: hidden;
-      color: inherit;
+      color: var(--color-text);
       text-decoration: none;
-      border: 1px solid #dce3df;
+      border: 1px solid var(--color-border);
       border-radius: 12px;
-      background: white;
+      background: var(--color-surface);
     }
     .card:focus-visible {
-      outline: 3px solid #145d52;
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
     .card > img,
@@ -54,10 +54,10 @@ export interface ListingCardModel {
       width: 100%;
       height: 190px;
       object-fit: cover;
-      background: #f2f4f1;
+      background: var(--color-surface-2);
     }
     .no-image {
-      color: #66716d;
+      color: var(--color-muted);
     }
     .card-content {
       padding: 0.9rem;
@@ -74,7 +74,7 @@ export interface ListingCardModel {
       font-weight: 700;
     }
     .seller {
-      color: #56635e;
+      color: var(--color-muted);
       font-size: 0.9rem;
     }
   `,
