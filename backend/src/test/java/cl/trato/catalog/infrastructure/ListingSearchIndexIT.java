@@ -70,6 +70,28 @@ class ListingSearchIndexIT {
   }
 
   @Test
+  void v18_drops_unused_listing_indexes_and_keeps_the_used_ones() {
+    Boolean applied =
+        jdbc.queryForObject(
+            "SELECT success FROM flyway_schema_history WHERE version = '18'", Boolean.class);
+    List<String> indexes =
+        jdbc.queryForList(
+            "SELECT indexname FROM pg_indexes "
+                + "WHERE schemaname = current_schema() AND tablename = 'listings'",
+            String.class);
+
+    assertThat(applied).isTrue();
+    assertThat(indexes)
+        .doesNotContain(
+            "ix_listings_status", "ix_listings_published_at", "ix_listings_active_recent_id")
+        .contains(
+            "ix_listings_search_vector",
+            "ix_listings_title_trgm",
+            "ix_listings_active_price_id",
+            "ix_listings_active_region_condition_recent");
+  }
+
+  @Test
   void finds_partial_words_in_listing_titles() {
     UUID id = UUID.randomUUID();
     String suffix = id.toString().replace("-", "");
